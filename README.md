@@ -1,0 +1,110 @@
+# SLO Drip
+
+A workout-of-the-day app built with React and Vite. The goal is a daily workout that
+blends historic CrossFit Football and Horseman programming.
+
+> Workouts are adapted from historic CrossFit Football programming and the Horseman military
+> fitness program (which itself draws on Gym Jones, Mountain Athlete, CrossFit and Dan John).
+> This is a portfolio project, not affiliated with or endorsed by any of them.
+
+## Status
+
+- [x] Main page: workout of the day
+- [x] Week strip (Mon–Sun) with an icon and label for each day's focus
+- [x] Training level toggle: Amateur, Bro, Athlete (saved on this device)
+- [x] Display settings: device / dark / light / high-contrast colors, text size,
+      easier-to-read text, reduce motion
+- [x] Workout library: 263 CrossFit Football days (scaled by level) and 130 Horseman sessions
+- [x] Workout-type tags on each card (e.g. Conditioning · Strength), main focus first
+- [x] Level scaling for Horseman: Amateur does about 60% of the reps and rounds, Bro about 80%,
+      Athlete as written. Time, distance, weight and percentage work never change
+      (rules and examples in `src/lib/scale.js`)
+- [ ] Map runs (MapLibre + OpenFreeMap, free and keyless)
+- [x] Unit tests in the repo (`npm test`, Node's built-in runner); deploys only if they pass
+- [x] GitHub Pages deployment
+
+## Colors
+
+The "Pismo" palette takes its colors from Pismo Beach, California: a deep Pacific navy
+at dusk for the dark theme and a misty morning sky for the light theme. It uses two
+accents with fixed jobs:
+
+- **Pacific blue:** anything you can press or have selected.
+- **Sunset coral:** today and brand moments only (the Today badge, the workout card's
+  top stripe, the run callout).
+
+Mostly calm blue with a little warm sunset keeps the screen relaxing. Blue and coral
+also stay easy to tell apart with color blindness, unlike red and green.
+
+## Accessibility
+
+- Every text color pair meets WCAG AA contrast (4.5:1 or better), and control borders
+  and focus outlines meet 3:1, in all three themes.
+- Color is never the only signal: today has an underline and a "Today" badge, the
+  selected day is filled, and each day's focus has an icon (with the full date and focus
+  read out to screen readers).
+- Keyboard: skip link, visible focus rings, real radio groups (arrow keys), Escape closes
+  the display panel. Touch targets are at least 44px. On phones, the panel also has a
+  Done button and closes on a tap outside.
+- Respects the device's dark/light, high-contrast and reduced-motion settings.
+
+## Security and privacy
+
+- No accounts, no tracking, no third-party scripts or fonts, no network requests.
+- Settings are stored in this browser's localStorage only. Saved values are treated as
+  untrusted: they are size-capped, parsed safely, and checked against an allow-list.
+- All text is rendered by React (escaped); there is no `dangerouslySetInnerHTML`.
+- The production build adds a strict Content-Security-Policy (`script-src 'self'`, no
+  inline scripts or styles) and `referrer: no-referrer`. See [`vite.config.js`](vite.config.js).
+
+## How the workout of the day is chosen
+
+[`src/lib/wod.js`](src/lib/wod.js) alternates between programs day by day, then rotates
+through each program's own list. Every program gets equal days even if one has more
+workouts, and the same date always shows the same workout for everyone. The functions
+are pure (they take the date as an argument), so they're straightforward to unit test.
+
+A workout block's `lines` can be one list for every level, or scaled per level:
+`{ amateur: [...], bro: [...], athlete: [...] }`.
+
+## Run locally
+
+Requires Node 20 or newer.
+
+```bash
+npm install
+npm run dev
+```
+
+## Project structure
+
+```
+src/
+  App.jsx                      page layout, selected day, settings
+  components/WeekStrip.jsx     Mon–Sun day picker with focus icons
+  components/LevelToggle.jsx   Amateur / Bro / Athlete
+  components/SettingsPanel.jsx display settings
+  components/WorkoutCard.jsx   renders one workout at the chosen level
+  components/Icons.jsx         small inline SVG icons
+  hooks/useSettings.js         settings state, saved and applied
+  lib/settings.js              settings allow-list, load/save, validation
+  lib/wod.js                   workout-of-the-day and week logic
+  data/workouts.js             workout library and credit line
+  data/workouts.generated.json  converted workouts (see "Workout data" below)
+```
+
+## Workout data
+
+`src/data/workouts.generated.json` is produced by a private converter that is not part of this
+repo (it lives in the gitignored `data-src/` folder with the raw source files). The converter:
+
+- reads each CrossFit Football day and maps its levels: Amateur → Amateur, Collegiate → Bro,
+  Professional → Athlete;
+- reads the Horseman workout library and gives every session a neutral `<Category> <n>` title,
+  because many original titles are offensive;
+- validates every workout (unique ids, no empty blocks, length limits) and **refuses to write**
+  output that contains blocked words;
+- records where each workout came from in a private provenance file.
+
+The daily rotation alternates between the two programs. It is not yet the full phased weekly
+schedule; that is the next planned change.
